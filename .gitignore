@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env*
+.impeccable/
+.sites-runtime/
+*.log
+.qa/
+.local/
+__pycache__/

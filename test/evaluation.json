@@ -1,0 +1,219 @@
+[
+  {
+    "task": "question",
+    "focus": "需求来源",
+    "answer": "我访谈了八名同学，发现政策条目分散。",
+    "status": 200,
+    "used": true,
+    "topic": true,
+    "text": "你访谈了八名同学，发现了什么问题？",
+    "tokens": 157,
+    "ms": 657
+  },
+  {
+    "task": "review",
+    "focus": "需求来源",
+    "answer": "我访谈了八名同学，发现政策条目分散。",
+    "status": 200,
+    "used": true,
+    "topic": true,
+    "text": "建议补充：你具体访谈了哪些同学？访谈结果如何？政策条目分散的具体表现是什么？",
+    "tokens": 180,
+    "ms": 907
+  },
+  {
+    "task": "question",
+    "focus": "评测可信度",
+    "answer": "我们选了八个测试样本。修正规则以后，通过率从7/8变成8/8。",
+    "status": 200,
+    "used": true,
+    "topic": true,
+    "text": "在项目中，你具体是如何通过什么方法提高测试样本的通过率的？",
+    "tokens": 174,
+    "ms": 718
+  },
+  {
+    "task": "review",
+    "focus": "评测可信度",
+    "answer": "我们选了八个测试样本。修正规则以后，通过率从7/8变成8/8。",
+    "status": 200,
+    "used": true,
+    "topic": true,
+    "text": "建议补充：请提供具体的测试样本数量和修正规则的具体内容。",
+    "tokens": 183,
+    "ms": 641
+  },
+  {
+    "task": "question",
+    "focus": "统计口径",
+    "answer": "项目中我用 SQL 查出活跃用户下降。",
+    "status": 200,
+    "used": true,
+    "topic": true,
+    "text": "你在项目中具体使用了什么工具或方法来分析活跃用户下降的问题？",
+    "tokens": 161,
+    "ms": 765
+  },
+  {
+    "task": "review",
+    "focus": "统计口径",
+    "answer": "项目中我用 SQL 查出活跃用户下降。",
+    "status": 200,
+    "used": true,
+    "topic": true,
+    "text": "建议补充：请提供具体的SQL查询结果，证明你确实在活跃用户下降方面做出了贡献。",
+    "tokens": 177,
+    "ms": 750
+  },
+  {
+    "task": "question",
+    "focus": "技术取舍",
+    "answer": "我负责前端缓存，首屏加载变快了。",
+    "status": 200,
+    "used": true,
+    "topic": true,
+    "text": "请问你对前端缓存技术的理解，以及在项目中是如何优化前端加载速度的？",
+    "tokens": 167,
+    "ms": 734
+  },
+  {
+    "task": "review",
+    "focus": "技术取舍",
+    "answer": "我负责前端缓存，首屏加载变快了。",
+    "status": 200,
+    "used": true,
+    "topic": true,
+    "text": "建议补充：请提供具体的代码或文档，证明前端缓存的优化确实带来了首屏加载速度的提升。",
+    "tokens": 184,
+    "ms": 844
+  },
+  {
+    "task": "question",
+    "focus": "效果验证",
+    "answer": "我主导了一次活动，大家的反响不错。",
+    "status": 200,
+    "used": true,
+    "topic": true,
+    "text": "这次活动反响如何？",
+    "tokens": 154,
+    "ms": 609
+  },
+  {
+    "task": "review",
+    "focus": "效果验证",
+    "answer": "我主导了一次活动，大家的反响不错。",
+    "status": 200,
+    "used": true,
+    "topic": true,
+    "text": "建议补充：请提供具体的数据或案例，证明你主导的那次活动取得了成功。",
+    "tokens": 175,
+    "ms": 688
+  },
+  {
+    "task": "question",
+    "focus": "团队协作",
+    "answer": "同伴和我在交付日期上有分歧，我推动了两次沟通。",
+    "status": 200,
+    "used": true,
+    "topic": true,
+    "text": "在项目中，你推动了几次沟通以解决交付日期上的分歧？",
+    "tokens": 163,
+    "ms": 656
+  },
+  {
+    "task": "review",
+    "focus": "团队协作",
+    "answer": "同伴和我在交付日期上有分歧，我推动了两次沟通。",
+    "status": 200,
+    "used": true,
+    "topic": true,
+    "text": "建议补充：你提到的“沟通”具体指的是什么？是面对面的会议，还是通过邮件或即时通讯工具的交流？请提供具体的例子来证明你在沟通上的努力和成果。",
+    "tokens": 200,
+    "ms": 1156
+  },
+  {
+    "task": "question",
+    "focus": "样本代表性",
+    "answer": "我从问卷里发现用户偏好简化操作。",
+    "status": 200,
+    "used": true,
+    "topic": true,
+    "text": "请问在问卷中你发现用户偏好简化操作的具体表现是什么？",
+    "tokens": 157,
+    "ms": 625
+  },
+  {
+    "task": "review",
+    "focus": "样本代表性",
+    "answer": "我从问卷里发现用户偏好简化操作。",
+    "status": 200,
+    "used": true,
+    "topic": true,
+    "text": "建议补充：请提供具体的数据或案例，证明你对用户偏好简化操作的贡献。",
+    "tokens": 175,
+    "ms": 750
+  },
+  {
+    "task": "question",
+    "focus": "优先级",
+    "answer": "我们放弃了个性化推荐功能，改进了搜索。",
+    "status": 200,
+    "used": true,
+    "topic": false,
+    "text": "在项目中，你主要负责什么方面的改进？",
+    "tokens": 154,
+    "ms": 578
+  },
+  {
+    "task": "review",
+    "focus": "优先级",
+    "answer": "我们放弃了个性化推荐功能，改进了搜索。",
+    "status": 200,
+    "used": true,
+    "topic": true,
+    "text": "建议补充：请提供具体证据，说明你如何改进了搜索功能。",
+    "tokens": 171,
+    "ms": 688
+  },
+  {
+    "task": "question",
+    "focus": "验证方法",
+    "answer": "为了提高可读性，我调整了界面的字号和配色。",
+    "status": 200,
+    "used": true,
+    "topic": true,
+    "text": "在项目中，你具体调整了哪些界面元素以提高可读性？",
+    "tokens": 166,
+    "ms": 734
+  },
+  {
+    "task": "review",
+    "focus": "验证方法",
+    "answer": "为了提高可读性，我调整了界面的字号和配色。",
+    "status": 200,
+    "used": true,
+    "topic": true,
+    "text": "建议补充：请提供具体的代码或文档，证明你调整了界面的字号和配色。",
+    "tokens": 182,
+    "ms": 781
+  },
+  {
+    "task": "question",
+    "focus": "失败样本",
+    "answer": "我用检索增强生成减少政策问答里的幻觉。",
+    "status": 200,
+    "used": true,
+    "topic": true,
+    "text": "在项目中，你具体是如何减少幻觉的？",
+    "tokens": 157,
+    "ms": 735
+  },
+  {
+    "task": "review",
+    "focus": "失败样本",
+    "answer": "我用检索增强生成减少政策问答里的幻觉。",
+    "status": 422,
+    "used": false,
+    "topic": false
+  }
+]

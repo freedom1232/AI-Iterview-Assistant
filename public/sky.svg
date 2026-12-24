@@ -1,0 +1,22 @@
+<svg viewBox="0 0 1100 158" width="1100" height="158" xmlns="http://www.w3.org/2000/svg" fill="none">
+<defs>
+ <linearGradient id="sky" x2="1" y2=".22"><stop stop-color="#edf3ff"/><stop offset=".48" stop-color="#e7f0ff"/><stop offset="1" stop-color="#cfdeff"/></linearGradient>
+ <linearGradient id="cloud" x2=".1" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#fff" stop-opacity=".15"/></linearGradient>
+ <linearGradient id="top" x2=".83" y2=".5"><stop stop-color="#aac8ff"/><stop offset=".42" stop-color="#729aff"/><stop offset="1" stop-color="#4b79ff"/></linearGradient>
+ <linearGradient id="wing" x2=".38" y2="1"><stop stop-color="#608cff"/><stop offset=".5" stop-color="#3261fa"/><stop offset="1" stop-color="#1743da"/></linearGradient>
+ <linearGradient id="paper" x2=".06" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#e0ebff"/></linearGradient>
+ <path id="c" d="M0 45Q10 25 34 29C32 11 56 5 65 15C85-14 119-4 122 24Q145 12 159 38L187 48H0Z"/>
+</defs>
+<path fill="url(#sky)" d="M0 0h1100v158H0z"/>
+<g fill="url(#cloud)"><use href="#c" transform="translate(960 14) scale(.69)"/><use href="#c" transform="translate(642 26) scale(.4)"/><use href="#c" transform="translate(437 116) scale(.95)"/><use href="#c" transform="translate(580 111) scale(1.2)"/><use href="#c" transform="translate(980 83) scale(1.7)"/></g>
+<path fill="#acc6ff" opacity=".32" d="m658 158 92-31 56 13 60-19 36 7 72-31 41 19 45-14 40 12v44Z"/>
+<path fill="#fff" opacity=".8" d="M402 158q35-28 68-8 37-27 84-4 39-24 69 8 78-19 133 4ZM795 158q28-34 69-17 32-28 78-8 20-33 65-12 21-43 62-30 9-22 31-21v88Z"/>
+<path d="M501 157c52-38 122 5 172-34 41-33-19-64-37-27-19 42 76 65 160-2" stroke="#7396f8" stroke-width="1.8" stroke-dasharray="6 7" stroke-linecap="round"/>
+<g stroke="#fff" stroke-linecap="round" stroke-width="2.2" opacity=".9"><path d="m733 87 45-12m-70 10 14-4m20 35 45-18m-98-33 96-22M917 99l39-17m12-6 15-6"/></g>
+<g stroke-linejoin="round"><path fill="#a4bdff" opacity=".35" d="m772 76 201-53-101 115-31-29-31 8 4-29Z"/>
+<path d="M755 62 972 18 815 84Z" fill="url(#top)"/><path d="m815 84 157-66-142 77-20 19Z" fill="#2040b9"/>
+<path d="M810 114 830 95 972 18 850 104Z" fill="#769fff"/>
+<path d="M830 95 972 18 880 135Z" fill="url(#wing)"/><path d="m815 84 157-66-145 72-17 24Z" fill="url(#paper)"/>
+<path d="M755 62 972 18 830 95" stroke="#fff" stroke-width="1.1"/>
+</g>
+<g fill="white"><path d="m722 22 2 6 7 2-7 2-2 6-2-6-7-2 7-2ZM956 98l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/><circle cx="585" cy="68" r="3"/><circle cx="1025" cy="65" r="3"/></g></svg>
