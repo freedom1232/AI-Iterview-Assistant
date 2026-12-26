@@ -137,11 +137,11 @@ export function speechInfo(text,seconds,pauses){
  return {seconds,pauses,rate:seconds>0?Math.round(text.replace(/[\s，。！？,.!?]/g,'').length*60/seconds):0,
  fillers:(text.match(/然后|就是|那个|嗯|呃/g)||[]).length}
 }
-export async function infer(task,cfg,q,answer,focus,signal){
+export async function infer(task,cfg,q,answer,focus,signal,details={}){
  const request=await fetch('/api/coach',{method:'POST',signal:signal||AbortSignal.timeout(50000),headers:{'X-OfferPilot':'local','Content-Type':'application/json'},
- body:JSON.stringify({task,role:scrub(cfg.role),question:scrub(q.text),style:interviewers[cfg.persona||0]+' · '+difficulty[cfg.level??1],answer:scrub(answer).slice(0,520),focus})})
- if(!request.ok)throw Error('本机模型忙碌或未生成合适内容')
+ body:JSON.stringify({task,role:scrub(cfg.role),question:scrub(q.text),style:interviewers[cfg.persona||0]+' · '+difficulty[cfg.level??1],answer:scrub(answer).slice(0,520),focus,...details})})
+ if(!request.ok)throw Object.assign(Error('本机模型忙碌或未生成合适内容'),{status:request.status})
  const result=await request.json()
- if(!result.text)throw Error('无回答')
+ if(task==='route'?!result.action:!result.text)throw Error('无回答')
  return result
 }

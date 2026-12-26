@@ -1,0 +1,137 @@
+{
+  "model": "Qwen2.5 1.5B · Q4_K_M",
+  "cases": [
+    {
+      "id": "vague",
+      "answer": "我参加了，大家一起做的。",
+      "expected": "probe",
+      "ruleAction": "probe",
+      "action": "probe",
+      "route": "rules",
+      "text": "你刚才提到“我参加了，大家一起做的”。团队里哪一项工作由你独立完成？如果没有你的参与，结果会有什么不同？",
+      "generated": false,
+      "calls": {
+        "used": 0,
+        "failed": 0,
+        "tokens": 0
+      },
+      "elapsedMs": 0
+    },
+    {
+      "id": "partial",
+      "answer": "在学校项目里，我负责整理资料。",
+      "expected": "probe",
+      "ruleAction": "probe",
+      "action": "probe",
+      "route": "model",
+      "text": "你刚才提到“在学校项目里，我负责整理资料”。把这件事还原到一天之内，你先做了什么？当时是怎么决定下一步的？",
+      "generated": false,
+      "questionFallback": "模型结果未通过检查",
+      "calls": {
+        "used": 1,
+        "failed": 1,
+        "tokens": 256
+      },
+      "elapsedMs": 3696
+    },
+    {
+      "id": "deliverable",
+      "answer": "在社团项目里，我负责制作活动地图，并核对每条路线的教室编号。",
+      "expected": "probe",
+      "ruleAction": "probe",
+      "action": "probe",
+      "route": "model",
+      "text": "你在社团项目中具体做了什么？",
+      "generated": true,
+      "calls": {
+        "used": 2,
+        "failed": 0,
+        "tokens": 541
+      },
+      "elapsedMs": 670
+    },
+    {
+      "id": "technical",
+      "answer": "在课程项目里，我负责设计 RAG 检索并核对引用，结果发现切片错误。",
+      "expected": "knowledge",
+      "ruleAction": "knowledge",
+      "action": "knowledge",
+      "route": "model",
+      "text": "知识库里有答案，助手却回答错了。怎样区分检索问题和生成问题？",
+      "sourceId": "retrieval",
+      "generated": false,
+      "calls": {
+        "used": 1,
+        "failed": 0,
+        "tokens": 287
+      },
+      "elapsedMs": 368
+    },
+    {
+      "id": "complete",
+      "answer": "在课程项目里，我负责整理海报，最终完成了四套海报并交给老师。",
+      "expected": "switch",
+      "ruleAction": "switch",
+      "action": "switch",
+      "route": "rules",
+      "text": "针对「数据分析」，你能举一个亲手做过的例子吗？如果还没实践，你会如何验证第一步？",
+      "generated": false,
+      "calls": {
+        "used": 0,
+        "failed": 0,
+        "tokens": 0
+      },
+      "elapsedMs": 0
+    },
+    {
+      "id": "research",
+      "answer": "在课程项目里，我负责访谈同学，整理反馈后发现找教室最费时间。",
+      "expected": "knowledge",
+      "ruleAction": "knowledge",
+      "action": "knowledge",
+      "route": "model",
+      "text": "如果同学都说喜欢你的原型，怎样确认他们会真的使用？",
+      "sourceId": "interview",
+      "generated": false,
+      "calls": {
+        "used": 1,
+        "failed": 0,
+        "tokens": 278
+      },
+      "elapsedMs": 338
+    },
+    {
+      "id": "skip",
+      "answer": "",
+      "expected": "switch",
+      "ruleAction": "switch",
+      "action": "switch",
+      "route": "rules",
+      "text": "针对「数据分析」，你能举一个亲手做过的例子吗？如果还没实践，你会如何验证第一步？",
+      "generated": false,
+      "calls": {
+        "used": 0,
+        "failed": 0,
+        "tokens": 0
+      },
+      "elapsedMs": 0
+    },
+    {
+      "id": "metric",
+      "earlier": "项目首轮通过率为 60%。",
+      "answer": "后面提到通过率为 80%。",
+      "expected": "clarify",
+      "ruleAction": "clarify",
+      "action": "clarify",
+      "route": "rules",
+      "text": "此前你提到通过率为 60%，这次提到 80%。它们对应的阶段或样本有什么不同？",
+      "generated": false,
+      "calls": {
+        "used": 0,
+        "failed": 0,
+        "tokens": 0
+      },
+      "elapsedMs": 0
+    }
+  ]
+}

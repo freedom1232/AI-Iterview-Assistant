@@ -8,6 +8,8 @@ import {ChartNoAxesCombined, UserRound, Cpu, Save, ListChecks} from 'lucide-reac
 import {choose,parseResume,interviewers,difficulty,infer} from './practice'
 import {Users,Growth,profiles,keyFor,read,write,addEvent,defaultUser} from './Growth'
 import {Voice} from './Voice'
+import {advanceInterview, openInterview, planInterview} from './agent'
+import {AgentPlan, AgentTrace} from './AgentTrace'
 import './style.css'
 import './v3.css'
 
@@ -16,7 +18,7 @@ const icons=[MessagesSquare,ScanSearch,UsersRound]
 const desc=['自我介绍、岗位匹配与情景问答','围绕项目决策、个人贡献持续追问','练习协作、冲突处理与失败复盘']
 const pages=['模拟面试','专项题库','练习记录','成长中心']
 const tabs=[AudioLines,BookOpen,History,ChartNoAxesCombined]
-const initial={role:Object.keys(roles)[0],jd:'',resume:'',mode:0,total:5,level:1,persona:0,ai:false}
+const initial={role:Object.keys(roles)[0],jd:'',resume:'',mode:0,total:5,level:1,persona:0,ai:false,agent:true}
 function clock(sec){return [Math.floor(sec/60),sec%60].map(v=>String(v).padStart(2,'0')).join(':')}
 function Overlay({title,close,children}){
  const ref=useRef()
@@ -36,7 +38,7 @@ function Shell({page,go,children,user,pick}){
   <main className="wrap">{children}</main>
   {help&&<Overlay title="怎样练习" close={()=>setHelp(false)}>
    <h3>准备一段经历</h3><p>选择岗位，导入简历或粘贴项目内容。没有材料时可以载入虚构示例，或直接按岗位练习。</p>
-   <h3>回答与追问</h3><p>用文字回答，按 Ctrl / ⌘ + Enter 提交。默认采用本机规则选题。启用 Qwen 后，回答片段交由本机模型推理。生成失败时会标明回退。录音最多两分钟，识别后请核对文本。</p>
+   <h3>回答与追问</h3><p>用文字回答，按 Ctrl / ⌘ + Enter 提交。Agent 根据答题情况安排后续题目，面试进度旁可查看每步决策。启用 Qwen 后，本机模型可以选择下一步并生成追问，失败时会显示回退。录音最多两分钟，识别后请核对文本。</p>
    <h3>怎么看反馈</h3><p>复盘会查找情境、目标、行动和结果的表达线索。它可能漏判，也不能判断经历的真实性。</p>
    <h3>隐私与保存</h3><p>文件在当前浏览器内解析。手动暂存会保留简历文本、题目和草稿，保存复盘会保留问答。都存在本浏览器，不保存录音。各档案共享设备，训练次数与自愿调研仅用于本机统计。</p>
   </Overlay>}
@@ -93,7 +95,7 @@ function Setup({cfg,setCfg,begin,status,draft,resumeDraft,discard}){
     {error&&<p role="alert">{error}</p>}
     {cfg.resume.trim()?<div className="between wrapline"><button className="match link" onClick={()=>setPreview('match')}><ScanSearch/>查看岗位匹配分析<ChevronRight/></button>
     <button className="match link" onClick={()=>setPreview('risks')}>简历解析与风险（{risks.length}）<ChevronRight/></button></div>:<small className="row privacy"><ShieldCheck/>简历仅在本机解析，不会上传</small>}
-    <button className="engine" role="switch" aria-checked={cfg.ai&&status.model==='ready'} disabled={status.model!=='ready'} onClick={()=>patch({ai:!cfg.ai})}><Cpu/><span>本机 Qwen 追问<small>{status.model==='ready'?(cfg.ai?'已开启 · 推理仅在本机':'可选 · 默认按规则追问'):status.model==='starting'?'模型加载中':'模型未就绪，使用规则模式'}</small></span><i/></button>
+    <button className="engine" role="switch" aria-checked={cfg.ai&&status.model==='ready'} disabled={status.model!=='ready'} onClick={()=>patch({ai:!cfg.ai})}><Cpu/><span>本机 Qwen 追问与决策<small>{status.model==='ready'?(cfg.ai?'已开启 · 推理仅在本机':'可选 · 默认使用本机规则'):status.model==='starting'?'模型加载中':'模型未就绪，使用规则模式'}</small></span><i/></button>
    </section>
    <section className="panel config">
     <h2 className="heading"><Settings2/>面试设置</h2>
@@ -132,12 +134,13 @@ function Setup({cfg,setCfg,begin,status,draft,resumeDraft,discard}){
 }
 function Session({cfg,finish,cancel,status,saveDraft,hasDraft}){
  const start=cfg.resumeFrom
+  const plan=cfg.plan
  const [turns,setTurns]=useState(start?.turns||[]),[answer,setAnswer]=useState(start?.answer||''),[hint,setHint]=useState(false)
  const [seconds,setSeconds]=useState(start?.seconds||0),[confirm,setConfirm]=useState('')
- const [q,setQ]=useState(()=>start?.q||choose(cfg,[])),[waiting,setWaiting]=useState(false)
+ const [q,setQ]=useState(()=>start?.q||(plan?openInterview(plan):choose(cfg,[]))),[waiting,setWaiting]=useState(false)
  const [voice,setVoice]=useState(null),[recording,setRecording]=useState(false)
  const [engine,setEngine]=useState(start?.engine||{used:0,failed:0,tokens:0})
- const [notice,setNotice]=useState(''),input=useRef(),controller=useRef(),alive=useRef(true)
+ const [notice,setNotice]=useState(''),input=useRef(),controller=useRef(),alive=useRef(true),submitting=useRef(false)
  const last=turns.length+1===cfg.total
  const lock=waiting||recording
  useEffect(()=>{
@@ -146,15 +149,29 @@ function Session({cfg,finish,cancel,status,saveDraft,hasDraft}){
    return ()=>{alive.current=false;clearInterval(id);controller.current?.abort()}
  },[])
  function done(list){
-  finish({id:crypto.randomUUID(),date:Date.now(),seconds,role:cfg.role,mode:cfg.mode,level:cfg.level,persona:cfg.persona,turns:list,total:cfg.total,engine})
+  finish({id:crypto.randomUUID(),date:Date.now(),seconds,role:cfg.role,mode:cfg.mode,level:cfg.level,persona:cfg.persona,turns:list,total:cfg.total,engine,plan})
  }
  async function submit(skip=false){
-  if(lock||(!answer.trim()&&!skip))return
+  if(lock||submitting.current||(!answer.trim()&&!skip))return
+  submitting.current=true
   const next=[...turns,{q,a:skip?'':answer.trim(),origin:q.origin||'本机规则',voice:skip?null:voice}]
   if(last)return done(next)
   setConfirm('');setNotice('')
-  let follow=choose(cfg,next)
-  if(cfg.ai&&!skip&&!follow.fixed&&(cfg.mode===1||next.length%2===1)){
+  let follow
+  if(plan){
+    if(cfg.ai&&!skip){
+      setWaiting(true)
+      controller.current=new AbortController()
+    }
+    const signal=controller.current?.signal
+    const result=await advanceInterview(cfg,plan,next,signal)
+    if(!alive.current)return
+    follow=result.question
+    setEngine(e=>({used:e.used+result.engine.used,failed:e.failed+result.engine.failed,tokens:e.tokens+result.engine.tokens}))
+    setWaiting(false)
+  }else{
+   follow=choose(cfg,next)
+   if(cfg.ai&&!skip&&!follow.fixed&&(cfg.mode===1||next.length%2===1)){
     setWaiting(true)
     controller.current=new AbortController()
     try{
@@ -168,9 +185,11 @@ function Session({cfg,finish,cancel,status,saveDraft,hasDraft}){
     }
     if(!alive.current)return
     setWaiting(false)
+   }
   }
+  controller.current=null
   setQ(follow);setTurns(next);setAnswer('');setVoice(null);setHint(false);window.scrollTo(0,0)
-  requestAnimationFrame(()=>input.current?.focus())
+  requestAnimationFrame(()=>{submitting.current=false;input.current?.focus()})
  }
  function pause(){
   const {resumeFrom,...setup}=cfg
@@ -190,7 +209,7 @@ function Session({cfg,finish,cancel,status,saveDraft,hasDraft}){
   <div className="between"><small>Ctrl / ⌘ + Enter 提交</small><small>{answer.length} / 3000</small></div>
   <Voice key={turns.length} asr={status.speech} question={q.text} disable={waiting} locked={setRecording} append={(t,v)=>{setAnswer(old=>[old,t].filter(Boolean).join('。').slice(0,3000));setVoice(v)}}/>
   {notice&&<p role="alert">{notice}</p>}
-  <div className="actions">{waiting?<><small role="status">本机 Qwen 正在生成追问…</small><button className="link" onClick={()=>controller.current?.abort()}>改用规则</button></>:<>
+  <div className="actions">{waiting?<><small role="status">{plan?'本机 Qwen 正在选择下一步…':'本机 Qwen 正在生成追问…'}</small><button className="link" onClick={()=>controller.current?.abort()}>改用规则</button></>:<>
     <button className="quiet" disabled={lock} onClick={()=>answer.trim()?setConfirm('skip'):submit(true)}>跳过此题</button>
     <button className="primary" disabled={lock||!answer.trim()} onClick={()=>submit()}>{last?'提交并复盘':'提交回答'}</button></>}</div>
   {turns.length>0&&<details><summary>之前的回答（{turns.length}）</summary>{turns.map(({q,a},i)=><div key={i}><h3>{q.text}</h3><p>{a||'已跳过'}</p></div>)}</details>}
@@ -200,11 +219,13 @@ function Session({cfg,finish,cancel,status,saveDraft,hasDraft}){
    <div className="actions"><button className="quiet" onClick={()=>setConfirm('')}>继续回答</button><button className="primary" onClick={()=>confirm==='skip'?submit(true):turns.length?done(turns):cancel()}>{confirm==='skip'?'确认跳过':turns.length?'结束并复盘':'退出练习'}</button></div>
   </Overlay>}
  </section>
- <aside className="panel path"><h2><ListChecks/>面试进度</h2>
+ <aside className={plan?'panel path agentPath':'panel path'}><h2><ListChecks/>面试进度</h2>
  {Array.from({length:cfg.total},(_,i)=><div className={'step '+(i===turns.length?'now':'')} key={i}>
  <span>{i<turns.length?(turns[i].a?<Check/>:<X/>):i+1}</span>
  {i<turns.length?turns[i].q.tag:i===turns.length?q.tag:'待提问'}</div>)}
  <small>{cfg.level===2?'挑战模式隐藏提示。':'可随时暂存，稍后从这道题继续。'}</small>
+ <AgentPlan plan={plan}/>
+ <AgentTrace key={turns.length} question={q} open/>
  </aside></div>
 }
 function Library({practice}){
@@ -253,7 +274,11 @@ function Workspace({user,select}){
  function request(fn){if(changed)setPending(()=>fn);else move(fn)}
  const go=i=>request(()=>setPage(i))
  function begin(config){
-  if(!config.resumeFrom)addEvent(user.id,'start')
+  if(!config.resumeFrom){
+   config={...config,role:config.role.trim()||initial.role,ai:config.ai&&status.model==='ready'}
+   if(config.agent)config.plan=planInterview(config,list)
+   addEvent(user.id,'start')
+  }
   move(()=>{setPage(0);setActive(config)})
  }
  function update(next){

@@ -4,6 +4,7 @@ import CountUp from './CountUp'
 import {criteria,assess,summary} from './coach'
 import {Radar} from './Growth'
 import {Reflect} from './Reflect'
+import {AgentPlan,AgentTrace} from './AgentTrace'
 export function Review({report,saved,save,go,retry,change,model,onEditing}){
  const {turns,role}=report
  const {count,coverage}=summary(turns)
@@ -28,13 +29,15 @@ export function Review({report,saved,save,go,retry,change,model,onEditing}){
  <Radar turns={turns}/>
  <small>展开维度查看原句。每项检查两种表达线索，未涉及的维度不计分。以上分析基于首次作答。</small>
  <p>保存后题目和回答会留在此浏览器，可能含简历摘录。改写和标记后请重新保存。</p>
- {report.engine&&<small>本机追问 · 采用 {report.engine.used} 次 · 回退 {report.engine.failed} 次 · {report.engine.tokens} tokens · 不产生云端调用费</small>}
+ {report.engine&&<small>{report.plan?'本机模型调用':'本机追问'} · 采用 {report.engine.used} 次 · 回退 {report.engine.failed} 次 · {report.engine.tokens} tokens</small>}
+ <AgentPlan plan={report.plan}/>
  </section>
  <section className="panel"><h2>逐题回看</h2>
  {turns.map(({q,a},i)=>{
    const {hits,tip}=assess(a,q)
    return <article key={i}><div className="between"><b className="blue">{i+1} / {turns.length} · {q.tag}</b><button className="link" onClick={()=>retry(q)}><RotateCcw/>重练此题</button></div>
    <h3>{q.text}</h3><small>{turns[i].origin||"本地题库"}</small><p className="answer">{a||'已跳过'}</p>
+   <AgentTrace question={q}/>
    <small>识别到的线索　{criteria.filter((_,j)=>hits[j]).map(c=>c[0]).join('、')||'暂无'}</small>
    <p><strong>改进建议　</strong>{tip}</p><p><strong>本题思路　</strong>{q.hint}</p><Reflect turn={turns[i]} report={report} model={model} change={patch=>change(report.id,i,patch)} editing={open=>onEditing(i,open)}/></article>
  })}
